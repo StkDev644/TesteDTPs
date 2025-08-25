@@ -45,11 +45,24 @@ document.addEventListener('DOMContentLoaded', function() {
         escolaNomeElement.textContent = escola.nomeEscola || escola.nome;
     }
     
-    // Exibir status da escola
+    // Exibir status da escola (compatível com admin e geral)
     const escolaStatusElement = document.getElementById('escola-status');
+    const statusIndicator = document.getElementById('status-indicator');
+    const statusBadge = document.getElementById('status-badge');
+    const statusTexto = escola.status === 'aprovado' ? 'Aprovada' : 'Pendente de Aprovação';
+    const statusClasse = escola.status === 'aprovado' ? 'status approved' : 'status pending';
     if (escolaStatusElement) {
-        escolaStatusElement.textContent = escola.status === 'aprovado' ? 'Aprovada' : 'Pendente de Aprovação';
-        escolaStatusElement.className = escola.status === 'aprovado' ? 'status approved' : 'status pending';
+        escolaStatusElement.textContent = statusTexto;
+        escolaStatusElement.className = statusClasse;
+    }
+    if (statusIndicator) {
+        statusIndicator.textContent = escola.status === 'aprovado' ? 'Aprovada' : 'Pendente';
+        statusIndicator.className = escola.status === 'aprovado' ? 'status approved' : 'status pending';
+    }
+    if (statusBadge) {
+        statusBadge.textContent = statusTexto;
+        statusBadge.classList.remove('pending', 'approved');
+        statusBadge.classList.add(escola.status === 'aprovado' ? 'approved' : 'pending');
     }
     
     // Verificar se é admin ou escola
@@ -69,13 +82,27 @@ document.addEventListener('DOMContentLoaded', function() {
     // Carregar mensagens do chat
     carregarMensagens(escolaId);
     
-    // Configurar formulário de envio de mensagem
+    // Configurar envio de mensagem (compatível com admin e geral)
     const formMensagem = document.getElementById('form-mensagem');
     if (formMensagem) {
         formMensagem.addEventListener('submit', function(e) {
             e.preventDefault();
             enviarMensagem(escolaId, isAdmin);
         });
+    } else {
+        const sendButton = document.getElementById('send-button');
+        const messageInputAlt = document.getElementById('message-input');
+        if (sendButton && messageInputAlt) {
+            sendButton.addEventListener('click', function() {
+                enviarMensagem(escolaId, isAdmin);
+            });
+            messageInputAlt.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    enviarMensagem(escolaId, isAdmin);
+                }
+            });
+        }
     }
     
     // Configurar botão de aprovação (apenas para admin)
@@ -132,16 +159,20 @@ function carregarMensagens(escolaId) {
     // Limpar conteúdo atual
     chatContainer.innerHTML = '';
     
-    // Exibir mensagens
+    // Exibir mensagens (sem usar innerHTML para evitar XSS)
     mensagens.forEach(mensagem => {
         const mensagemElement = document.createElement('div');
         mensagemElement.className = `chat-message ${mensagem.tipo}`;
-        mensagemElement.innerHTML = `
-            <div class="message-content">
-                <p>${mensagem.mensagem}</p>
-                <span class="message-time">${formatarData(mensagem.data)}</span>
-            </div>
-        `;
+        const contentElement = document.createElement('div');
+        contentElement.className = 'message-content';
+        const p = document.createElement('p');
+        p.textContent = mensagem.mensagem;
+        const time = document.createElement('span');
+        time.className = 'message-time';
+        time.textContent = formatarData(mensagem.data);
+        contentElement.appendChild(p);
+        contentElement.appendChild(time);
+        mensagemElement.appendChild(contentElement);
         chatContainer.appendChild(mensagemElement);
     });
     
@@ -151,7 +182,7 @@ function carregarMensagens(escolaId) {
 
 // Enviar mensagem
 function enviarMensagem(escolaId, isAdmin) {
-    const mensagemInput = document.getElementById('mensagem-texto');
+    const mensagemInput = document.getElementById('mensagem-texto') || document.getElementById('message-input');
     if (!mensagemInput) return;
     
     const mensagemTexto = mensagemInput.value.trim();
