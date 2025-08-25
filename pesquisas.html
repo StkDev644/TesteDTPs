@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerenciamento de Pesquisas - DTPS Educação e Pesquisa</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link rel="stylesheet" href="../dashboard.css">
+    <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="logo">
+                <h2>DTPS</h2>
+                <p>Painel Admin</p>
+            </div>
+            <nav class="sidebar-nav">
+                <ul>
+                    <li><a href="dashboard.html"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+                    <li><a href="escolas.html"><i class="fas fa-school"></i> Escolas</a></li>
+                    <li class="active"><a href="pesquisas.html"><i class="fas fa-chart-bar"></i> Pesquisas</a></li>
+                    <li><a href="admins.html"><i class="fas fa-users-cog"></i> Administradores</a></li>
+                    <li><a href="relatorios.html"><i class="fas fa-file-alt"></i> Relatórios</a></li>
+                </ul>
+            </nav>
+            <div class="sidebar-footer">
+                <button id="btn-logout" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Sair</button>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <header class="dashboard-header">
+                <h1>Gerenciamento de Pesquisas</h1>
+                <div class="user-info">
+                    <span id="admin-nome">Administrador</span>
+                    <i class="fas fa-user-shield"></i>
+                </div>
+            </header>
+
+            <div class="content-section">
+                <h2>Criar Nova Pesquisa</h2>
+                <form id="form-pesquisa-global" class="form-padrao">
+                    <div class="form-group">
+                        <label for="pesquisa-titulo">Título da Pesquisa</label>
+                        <input type="text" id="pesquisa-titulo" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="pesquisa-descricao">Descrição</label>
+                        <textarea id="pesquisa-descricao" rows="4" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="pesquisa-tipo">Tipo de Pesquisa</label>
+                        <select id="pesquisa-tipo" required>
+                            <option value="objetiva">Objetiva (múltipla escolha)</option>
+                            <option value="discursiva">Discursiva (resposta aberta)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="pesquisa-destino">Destino da Pesquisa</label>
+                        <select id="pesquisa-destino" required>
+                            <option value="global">Global (todas as escolas)</option>
+                            <option value="especifica">Escolas Específicas</option>
+                        </select>
+                    </div>
+                    <div id="escolas-container" class="form-group" style="display: none;">
+                        <label>Selecione as Escolas</label>
+                        <div id="lista-escolas" class="checkbox-list">
+                            <!-- As escolas serão carregadas dinamicamente aqui -->
+                        </div>
+                    </div>
+                    <div id="pesquisa-opcoes" class="form-group opcoes-container">
+                        <label>Opções (para pesquisa objetiva)</label>
+                        <div class="opcao-item">
+                            <input type="text" placeholder="Opção 1">
+                        </div>
+                        <div class="opcao-item">
+                            <input type="text" placeholder="Opção 2">
+                        </div>
+                        <button type="button" id="btn-adicionar-opcao" class="btn-secundario">+ Adicionar Opção</button>
+                    </div>
+                    <button type="submit" class="btn-primario">Criar Pesquisa</button>
+                </form>
+            </div>
+
+            <div class="content-section">
+                <h2>Pesquisas Existentes</h2>
+                <div id="pesquisas-container" class="cards-container">
+                    <!-- As pesquisas serão carregadas dinamicamente aqui -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="../dashboard.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Verificar login
+            if (!verificarLogin()) return;
+            
+            // Configurar logout
+            configurarLogout();
+            
+            // Exibir nome do administrador
+            const adminLogado = JSON.parse(localStorage.getItem('adminLogado'));
+            if (adminLogado) {
+                document.getElementById('admin-nome').textContent = adminLogado.usuario;
+            }
+            
+            // Configurar formulário de pesquisa
+            configurarFormularioPesquisa();
+            
+            // Carregar pesquisas existentes
+            carregarPesquisas();
+        });
+        
+        function configurarFormularioPesquisa() {
+            const tipoSelect = document.getElementById('pesquisa-tipo');
+            const opcoesContainer = document.getElementById('pesquisa-opcoes');
+            const destinoSelect = document.getElementById('pesquisa-destino');
+            const escolasContainer = document.getElementById('escolas-container');
+            const btnAdicionarOpcao = document.getElementById('btn-adicionar-opcao');
+            const formPesquisa = document.getElementById('form-pesquisa-global');
+            
+            // Mostrar/ocultar opções com base no tipo de pesquisa
+            if (tipoSelect && opcoesContainer) {
+                tipoSelect.addEventListener('change', function() {
+                    opcoesContainer.style.display = this.value === 'objetiva' ? 'block' : 'none';
+                });
+            }
+            
+            // Mostrar/ocultar seleção de escolas com base no destino
+            if (destinoSelect && escolasContainer) {
+                destinoSelect.addEventListener('change', function() {
+                    escolasContainer.style.display = this.value === 'especifica' ? 'block' : 'none';
+                    
+                    if (this.value === 'especifica') {
+                        carregarEscolasParaSelecao();
+                    }
+                });
+            }
+            
+            // Adicionar nova opção
+            if (btnAdicionarOpcao && opcoesContainer) {
+                btnAdicionarOpcao.addEventListener('click', function() {
+                    const opcoes = opcoesContainer.querySelectorAll('.opcao-item');
+                    const novaOpcao = document.createElement('div');
+                    novaOpcao.className = 'opcao-item';
+                    novaOpcao.innerHTML = `
+                        <input type="text" placeholder="Opção ${opcoes.length + 1}">
+                        <button type="button" class="btn-remover-opcao"><i class="fas fa-times"></i></button>
+                    `;
+                    
+                    // Inserir antes do botão de adicionar
+                    opcoesContainer.insertBefore(novaOpcao, btnAdicionarOpcao);
+                    
+                    // Configurar botão de remover
+                    const btnRemover = novaOpcao.querySelector('.btn-remover-opcao');
+                    btnRemover.addEventListener('click', function() {
+                        opcoesContainer.removeChild(novaOpcao);
+                    });
+                });
+            }
+            
+            // Submeter formulário
+            if (formPesquisa) {
+                formPesquisa.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    criarPesquisa();
+                });
+            }
+        }
+        
+        function carregarEscolasParaSelecao() {
+            const listaEscolas = document.getElementById('lista-escolas');
+            const escolas = JSON.parse(localStorage.getItem('escolas')) || [];
+            const escolasAprovadas = escolas.filter(e => e.status === 'aprovado');
+            
+            if (escolasAprovadas.length === 0) {
+                listaEscolas.innerHTML = '<p>Nenhuma escola aprovada disponível.</p>';
+                return;
+            }
+            
+            listaEscolas.innerHTML = '';
+            
+            escolasAprovadas.forEach(escola => {
+                const item = document.createElement('div');
+                item.className = 'checkbox-item';
+                item.innerHTML = `
+                    <input type="checkbox" id="escola-${escola.id}" value="${escola.id}">
+                    <label for="escola-${escola.id}">${escola.nomeEscola || escola.nome}</label>
+                `;
+                
+                listaEscolas.appendChild(item);
+            });
+        }
+        
+        function criarPesquisa() {
+            const tituloInput = document.getElementById('pesquisa-titulo');
+            const descricaoInput = document.getElementById('pesquisa-descricao');
+            const tipoSelect = document.getElementById('pesquisa-tipo');
+            const destinoSelect = document.getElementById('pesquisa-destino');
+            const opcoesContainer = document.getElementById('pesquisa-opcoes');
+            
+            if (!tituloInput || !descricaoInput || !tipoSelect || !destinoSelect) return;
+            
+            const titulo = tituloInput.value.trim();
+            const descricao = descricaoInput.value.trim();
+            const tipo = tipoSelect.value;
+            const destino = destinoSelect.value;
+            
+            // Validar campos
+            if (!titulo || !descricao) {
+                mostrarNotificacao('Por favor, preencha todos os campos.', 'warning');
+                return;
+            }
+            
+            // Criar objeto de pesquisa
+            const pesquisa = {
+                id: gerarId(),
+                titulo: titulo,
+                descricao: descricao,
+                tipo: tipo,
+                global: destino === 'global',
+                adminId: JSON.parse(localStorage.getItem('adminLogado')).id,
+                dataCriacao: new Date().toISOString(),
+                opcoes: []
+            };
+            
+            // Se for para escolas específicas, obter as escolas selecionadas
+            if (destino === 'especifica') {
+                const escolasSelecionadas = [];
+                document.querySelectorAll('#lista-escolas input[type="checkbox"]:checked').forEach(checkbox => {
+                    escolasSelecionadas.push(checkbox.value);
+                });
+                
+                if (escolasSelecionadas.length === 0) {
+                    mostrarNotificacao('Selecione pelo menos uma escola.', 'warning');
+                    return;
+                }
+                
+                pesquisa.escolasIds = escolasSelecionadas;
+            }
+            
+            // Se for objetiva, obter opções
+            if (tipo === 'objetiva' && opcoesContainer) {
+                const opcoesInputs = opcoesContainer.querySelectorAll('input');
+                if (opcoesInputs.length < 2) {
+                    mostrarNotificacao('Adicione pelo menos duas opções para a pesquisa objetiva.', 'warning');
+                    return;
+                }
+                
+                // Adicionar cada opção
+                opcoesInputs.forEach((input, index) => {
+                    const opcaoTexto = input.value.trim();
+                    if (opcaoTexto) {
+                        pesquisa.opcoes.push({
+                            id: index + 1,
+                            texto: opcaoTexto,
+                            respostas: 0
+                        });
+                    }
+                });
+                
+                if (pesquisa.opcoes.length < 2) {
+                    mostrarNotificacao('Adicione pelo menos duas opções válidas para a pesquisa objetiva.', 'warning');
+                    return;
+                }
+            }
+            
+            // Obter pesquisas do localStorage
+            const pesquisas = JSON.parse(localStorage.getItem('pesquisas')) || [];
+            
+            // Adicionar nova pesquisa
+            pesquisas.push(pesquisa);
+            
+            // Salvar no localStorage
+            localStorage.setItem('pesquisas', JSON.stringify(pesquisas));
+            
+            // Limpar formulário
+            tituloInput.value = '';
+            descricaoInput.value = '';
+            tipoSelect.value = 'objetiva';
+            destinoSelect.value = 'global';
+            document.getElementById('escolas-container').style.display = 'none';
+            if (opcoesContainer) {
+                opcoesContainer.innerHTML = `
+                    <div class="opcao-item">
+                        <input type="text" placeholder="Opção 1">
+                    </div>
+                    <div class="opcao-item">
+                        <input type="text" placeholder="Opção 2">
+                    </div>
+                    <button type="button" id="btn-adicionar-opcao" class="btn-secundario">+ Adicionar Opção</button>
+                `;
+                configurarFormularioPesquisa(); // Reconfigurar eventos
+            }
+            
+            // Exibir mensagem de sucesso
+            mostrarNotificacao('Pesquisa criada com sucesso!', 'success');
+            
+            // Atualizar lista de pesquisas
+            carregarPesquisas();
+        }
+        
+        function carregarPesquisas() {
+            const pesquisasContainer = document.getElementById('pesquisas-container');
+            const pesquisas = JSON.parse(localStorage.getItem('pesquisas')) || [];
+            
+            if (pesquisas.length === 0) {
+                pesquisasContainer.innerHTML = '<p class="mensagem-vazia">Nenhuma pesquisa criada.</p>';
+                return;
+            }
+            
+            pesquisasContainer.innerHTML = '';
+            
+            pesquisas.forEach(pesquisa => {
+                const card = document.createElement('div');
+                card.className = 'card pesquisa-card';
+                
+                const tipoText = pesquisa.tipo === 'objetiva' ? 'Objetiva' : 'Discursiva';
+                const destinoText = pesquisa.global ? 'Global' : 'Escolas específicas';
+                
+                card.innerHTML = `
+                    <div class="card-header">
+                        <h3>${pesquisa.titulo}</h3>
+                        <span class="badge">${tipoText}</span>
+                    </div>
+                    <div class="card-body">
+                        <p>${pesquisa.descricao}</p>
+                        <p><strong>Destino:</strong> ${destinoText}</p>
+                        <p><strong>Data:</strong> ${new Date(pesquisa.dataCriacao).toLocaleDateString()}</p>
+                    </div>
+                    <div class="card-footer">
+                        <button class="btn-secundario btn-ver-resultados" data-id="${pesquisa.id}"><i class="fas fa-chart-pie"></i> Ver Resultados</button>
+                    </div>
+                `;
+                
+                pesquisasContainer.appendChild(card);
+            });
+            
+            // Configurar botões de ação
+            document.querySelectorAll('.btn-ver-resultados').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const pesquisaId = this.getAttribute('data-id');
+                    // Implementar visualização de resultados
+                    mostrarNotificacao('Funcionalidade de visualização de resultados em desenvolvimento.', 'info');
+                });
+            });
+        }
+        
+        function gerarId() {
+            return Date.now().toString(36) + Math.random().toString(36).substr(2, 5);
+        }
+    </script>
+</body>
+</html>

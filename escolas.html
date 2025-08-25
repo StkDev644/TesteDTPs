@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerenciamento de Escolas - DTPS Educação e Pesquisa</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link rel="stylesheet" href="../dashboard.css">
+    <link rel="stylesheet" href="../styles.css">
+    <style>
+        .btn-danger {
+            background-color: #dc3545;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: background-color 0.2s;
+        }
+        
+        .btn-danger:hover {
+            background-color: #c82333;
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="logo">
+                <h2>DTPS</h2>
+                <p>Painel Admin</p>
+            </div>
+            <nav class="sidebar-nav">
+                <ul>
+                    <li><a href="dashboard.html"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+                    <li class="active"><a href="escolas.html"><i class="fas fa-school"></i> Escolas</a></li>
+                    <li><a href="pesquisas.html"><i class="fas fa-chart-bar"></i> Pesquisas</a></li>
+                    <li><a href="admins.html"><i class="fas fa-users-cog"></i> Administradores</a></li>
+                    <li><a href="relatorios.html"><i class="fas fa-file-alt"></i> Relatórios</a></li>
+                </ul>
+            </nav>
+            <div class="sidebar-footer">
+                <button id="btn-logout" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Sair</button>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <header class="dashboard-header">
+                <h1>Gerenciamento de Escolas</h1>
+                <div class="user-info">
+                    <span id="admin-nome">Administrador</span>
+                    <i class="fas fa-user-shield"></i>
+                </div>
+            </header>
+
+            <div class="content-section">
+                <h2>Escolas Cadastradas</h2>
+                <div id="escolas-container" class="cards-container">
+                    <!-- As escolas serão carregadas dinamicamente aqui -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="../dashboard.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Verificar login
+            if (!verificarLogin()) return;
+            
+            // Configurar logout
+            configurarLogout();
+            
+            // Exibir nome do administrador
+            const adminLogado = JSON.parse(localStorage.getItem('adminLogado'));
+            if (adminLogado) {
+                document.getElementById('admin-nome').textContent = adminLogado.usuario;
+            }
+            
+            // Carregar escolas
+            carregarEscolas();
+        });
+        
+        function carregarEscolas() {
+            const escolasContainer = document.getElementById('escolas-container');
+            const escolas = JSON.parse(localStorage.getItem('escolas')) || [];
+            
+            if (escolas.length === 0) {
+                escolasContainer.innerHTML = '<p class="mensagem-vazia">Nenhuma escola cadastrada.</p>';
+                return;
+            }
+            
+            escolasContainer.innerHTML = '';
+            
+            escolas.forEach(escola => {
+                const card = document.createElement('div');
+                card.className = 'card escola-card';
+                
+                const statusClass = escola.status === 'aprovado' ? 'status-aprovado' : 'status-pendente';
+                const statusText = escola.status === 'aprovado' ? 'Aprovada' : 'Pendente';
+                
+                card.innerHTML = `
+                    <div class="card-header">
+                        <h3>${escola.nomeEscola || escola.nome}</h3>
+                        <span class="status ${statusClass}">${statusText}</span>
+                    </div>
+                    <div class="card-body">
+                        <p><i class="fas fa-envelope"></i> ${escola.email}</p>
+                        <p><i class="fas fa-map-marker-alt"></i> ${escola.cidade}, ${escola.estado}</p>
+                        <p><i class="fas fa-calendar-alt"></i> Cadastro: ${new Date(escola.dataCadastro).toLocaleDateString()}</p>
+                    </div>
+                    <div class="card-footer">
+                        <button class="btn-secundario btn-chat" data-id="${escola.id}"><i class="fas fa-comments"></i> Chat</button>
+                        ${escola.status !== 'aprovado' ? `<button class="btn-primario btn-aprovar" data-id="${escola.id}"><i class="fas fa-check"></i> Aprovar</button>` : ''}
+                        ${escola.status === 'aprovado' ? `<button class="btn-danger btn-excluir" data-id="${escola.id}"><i class="fas fa-trash"></i> Excluir</button>` : ''}
+                    </div>
+                `;
+                
+                escolasContainer.appendChild(card);
+            });
+            
+            // Configurar botões de ação
+            document.querySelectorAll('.btn-chat').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const escolaId = this.getAttribute('data-id');
+                    window.location.href = `chat.html?escola=${escolaId}`;
+                });
+            });
+            
+            document.querySelectorAll('.btn-aprovar').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const escolaId = this.getAttribute('data-id');
+                    aprovarEscola(escolaId);
+                });
+            });
+            
+            document.querySelectorAll('.btn-excluir').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const escolaId = this.getAttribute('data-id');
+                    confirmarExcluirEscola(escolaId);
+                });
+            });
+        }
+        
+        function aprovarEscola(escolaId) {
+            const escolas = JSON.parse(localStorage.getItem('escolas')) || [];
+            const index = escolas.findIndex(e => e.id === escolaId);
+            
+            if (index !== -1) {
+                escolas[index].status = 'aprovado';
+                localStorage.setItem('escolas', JSON.stringify(escolas));
+                
+                // Adicionar mensagem ao chat
+                const chats = JSON.parse(localStorage.getItem("chats")) || {};
+                if (!chats[escolaId]) {
+                 chats[escolaId] = [];
+                }
+                chats[escolaId].push({
+                id: Date.now().toString(),
+                tipo: "sistema",
+                mensagem: "Sua escola foi aprovada! Agora você pode acessar todas as funcionalidades da plataforma.",
+                 data: new Date().toISOString()
+                    });
+localStorage.setItem("chats", JSON.stringify(chats));
+
+
+                
+                mostrarNotificacao('Escola aprovada com sucesso!', 'success');
+                carregarEscolas();
+            }
+        }
+        
+        function confirmarExcluirEscola(escolaId) {
+            const escolas = JSON.parse(localStorage.getItem('escolas')) || [];
+            const escola = escolas.find(e => e.id === escolaId);
+            
+            if (!escola) return;
+            
+            if (confirm(`Tem certeza que deseja excluir a escola "${escola.nomeEscola || escola.nome}"? Esta ação não pode ser desfeita e removerá todos os dados relacionados.`)) {
+                excluirEscola(escolaId);
+            }
+        }
+        
+        function excluirEscola(escolaId) {
+            const escolas = JSON.parse(localStorage.getItem('escolas')) || [];
+            const escolasAtualizadas = escolas.filter(escola => escola.id !== escolaId);
+            
+            // Também excluir alunos e professores da escola
+            const alunos = JSON.parse(localStorage.getItem('alunos')) || [];
+            const alunosAtualizados = alunos.filter(aluno => aluno.escolaId !== escolaId);
+            
+            const professores = JSON.parse(localStorage.getItem('professores')) || [];
+            const professoresAtualizados = professores.filter(professor => professor.escolaId !== escolaId);
+            
+            // Excluir turmas da escola
+            const turmas = JSON.parse(localStorage.getItem('turmas')) || [];
+            const turmasAtualizadas = turmas.filter(turma => turma.escolaId !== escolaId);
+            
+            // Excluir materiais da escola
+            const materiais = JSON.parse(localStorage.getItem('materiais')) || [];
+            const materiaisAtualizados = materiais.filter(material => material.escolaId !== escolaId);
+            
+            // Excluir pesquisas da escola
+            const pesquisas = JSON.parse(localStorage.getItem('pesquisas')) || [];
+            const pesquisasAtualizadas = pesquisas.filter(pesquisa => pesquisa.escolaId !== escolaId);
+            
+            // Salvar no localStorage
+            localStorage.setItem('escolas', JSON.stringify(escolasAtualizadas));
+            localStorage.setItem('alunos', JSON.stringify(alunosAtualizados));
+            localStorage.setItem('professores', JSON.stringify(professoresAtualizados));
+            localStorage.setItem('turmas', JSON.stringify(turmasAtualizadas));
+            localStorage.setItem('materiais', JSON.stringify(materiaisAtualizados));
+            localStorage.setItem('pesquisas', JSON.stringify(pesquisasAtualizadas));
+            
+            // Recarregar escolas
+            carregarEscolas();
+            
+            mostrarNotificacao('Escola excluída com sucesso!', 'success');
+        }
+    </script>
+</body>
+</html>
