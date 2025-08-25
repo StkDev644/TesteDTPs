@@ -61,11 +61,11 @@
         }
         
         .chat-message.admin {
-            justify-content: flex-end;
+            justify-content: flex-start;
         }
         
         .chat-message.escola {
-            justify-content: flex-start;
+            justify-content: flex-end;
         }
         
         .chat-message.sistema {
@@ -80,13 +80,13 @@
         }
         
         .admin .message-content {
-            background-color: #4a6fa5;
-            color: white;
+            background-color: #e9e9e9;
+            color: #333;
         }
         
         .escola .message-content {
-            background-color: #e9e9e9;
-            color: #333;
+            background-color: #4a6fa5;
+            color: white;
         }
         
         .sistema .message-content {
@@ -98,10 +98,9 @@
         }
         
         .message-time {
-            display: block;
             font-size: 0.7rem;
-            margin-top: 5px;
             opacity: 0.7;
+            margin-top: 5px;
         }
         
         .chat-input {
@@ -113,107 +112,216 @@
         
         .chat-input input {
             flex: 1;
-            padding: 10px 15px;
+            padding: 10px;
             border: 1px solid #ddd;
-            border-radius: 30px;
-            outline: none;
+            border-radius: 20px;
+            margin-right: 10px;
+            font-size: 0.9rem;
         }
         
         .chat-input button {
-            margin-left: 10px;
             padding: 10px 20px;
             background-color: #4a6fa5;
             color: white;
             border: none;
-            border-radius: 30px;
+            border-radius: 20px;
             cursor: pointer;
-            transition: background-color 0.3s;
+            font-size: 0.9rem;
         }
         
         .chat-input button:hover {
-            background-color: #3a5a80;
+            background-color: #3a5a8a;
         }
         
-        .actions-container {
-            display: flex;
-            justify-content: flex-end;
-            margin-top: 20px;
+        .chat-input button:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
         }
         
-        #btn-aprovar {
-            background-color: #28a745;
+        /* Notificação piscante */
+        .notification-badge {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background-color: #e74c3c;
             color: white;
-            border: none;
-            padding: 10px 20px;
-            border-radius: 5px;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            font-weight: bold;
+            padding: 10px 15px;
+            border-radius: 25px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+            z-index: 1000;
+            display: none;
+            animation: pulse 1.5s infinite;
         }
         
-        #btn-aprovar i {
-            margin-right: 5px;
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+                box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+            }
+            50% {
+                transform: scale(1.05);
+                box-shadow: 0 6px 12px rgba(0, 0, 0, 0.4);
+            }
+            100% {
+                transform: scale(1);
+                box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+            }
         }
         
-        #btn-aprovar:hover {
-            background-color: #218838;
+        .notification-badge.show {
+            display: block;
+        }
+        
+        /* Indicador de nova mensagem no header */
+        .chat-header .new-message-indicator {
+            background-color: #e74c3c;
+            color: white;
+            padding: 2px 6px;
+            border-radius: 10px;
+            font-size: 0.7rem;
+            margin-left: 10px;
+            animation: blink 1s infinite;
+        }
+        
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0.3; }
+        }
+        
+        /* Som de notificação */
+        .notification-sound {
+            display: none;
         }
     </style>
 </head>
 <body>
     <div class="dashboard-container">
-        <!-- Sidebar -->
-        <div class="sidebar">
-            <div class="logo">
+        <!-- Sidebar / Menu Lateral -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
                 <h2>DTPS</h2>
-                <p>Painel Admin</p>
+                <p>Painel da Escola</p>
+            </div>
+            <div class="escola-info">
+                <i class="fas fa-school"></i>
+                <span id="escola-nome">Carregando...</span>
             </div>
             <nav class="sidebar-nav">
                 <ul>
                     <li><a href="dashboard.html"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
-                    <li class="active"><a href="escolas.html"><i class="fas fa-school"></i> Escolas</a></li>
-                    <li><a href="pesquisas.html"><i class="fas fa-chart-bar"></i> Pesquisas</a></li>
-                    <li><a href="admins.html"><i class="fas fa-users-cog"></i> Administradores</a></li>
-                    <li><a href="relatorios.html"><i class="fas fa-file-alt"></i> Relatórios</a></li>
+                    <li><a href="alunos.html"><i class="fas fa-user-graduate"></i> Alunos</a></li>
+                    <li><a href="professores.html"><i class="fas fa-chalkboard-teacher"></i> Professores</a></li>
+                    <li><a href="turmas.html"><i class="fas fa-users"></i> Turmas</a></li>
+                    <li><a href="pesquisas.html"><i class="fas fa-poll"></i> Pesquisas</a></li>
+                    <li><a href="materiais.html"><i class="fas fa-file-alt"></i> Materiais</a></li>
+                    <li><a href="configuracoes.html"><i class="fas fa-cog"></i> Configurações</a></li>
+                    <li class="active"><a href="chat.html"><i class="fas fa-comments"></i> Chat de Suporte</a></li>
                 </ul>
             </nav>
             <div class="sidebar-footer">
                 <button id="btn-logout" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Sair</button>
             </div>
-        </div>
+        </aside>
 
-        <!-- Main Content -->
-        <div class="main-content">
-            <header class="dashboard-header">
+        <!-- Conteúdo Principal -->
+        <main class="main-content">
+            <header class="content-header">
                 <h1>Chat de Suporte</h1>
                 <div class="user-info">
-                    <span id="admin-nome">Administrador</span>
-                    <i class="fas fa-user-shield"></i>
+                    <span id="status-badge" class="status-badge pending">Pendente de Aprovação</span>
                 </div>
             </header>
 
             <div class="chat-container">
                 <div class="chat-header">
-                    <h2>Escola: <span id="escola-nome">Nome da Escola</span></h2>
-                    <span id="escola-status" class="status pending">Pendente de Aprovação</span>
+                    <h2>
+                        Chat de Suporte
+                        <span id="new-message-indicator" class="new-message-indicator" style="display: none;">
+                            Nova Mensagem!
+                        </span>
+                    </h2>
+                    <div class="status" id="status-indicator">Pendente</div>
                 </div>
-                <div id="chat-messages" class="chat-messages">
-                    <!-- As mensagens serão carregadas dinamicamente -->
+                
+                <div class="chat-messages" id="chat-messages">
+                    <!-- Mensagens serão carregadas dinamicamente -->
                 </div>
-                <form id="form-mensagem" class="chat-input">
-                    <input type="text" id="mensagem-texto" placeholder="Digite sua mensagem..." required>
-                    <button type="submit"><i class="fas fa-paper-plane"></i> Enviar</button>
-                </form>
+                
+                <div class="chat-input">
+                    <input type="text" id="message-input" placeholder="Digite sua mensagem..." maxlength="500">
+                    <button id="send-button" type="button">
+                        <i class="fas fa-paper-plane"></i> Enviar
+                    </button>
+                </div>
             </div>
-
-            <div class="actions-container">
-                <button id="btn-aprovar"><i class="fas fa-check"></i> Aceitar Escola</button>
-            </div>
-        </div>
+        </main>
     </div>
 
+    <!-- Notificação piscante -->
+    <div id="notification-badge" class="notification-badge">
+        <i class="fas fa-bell"></i> Nova mensagem no chat!
+    </div>
+
+    <!-- Som de notificação -->
+    <audio id="notification-sound" class="notification-sound">
+        <source src="data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBSuBzvLZiTYIG2m98OScTgwOUarm7blmGgU7k9n1unEiBC13yO/eizEIHWq+8+OWT" type="audio/wav">
+    </audio>
+
     <script src="../dashboard.js"></script>
-    <script src="../chat.js"></script>
+    <script src="chat.js"></script>
+    <script>
+        // Sistema de notificação piscante
+        let lastMessageCount = 0;
+        let notificationTimeout;
+        
+        function checkNewMessages() {
+            const messages = JSON.parse(localStorage.getItem('chatMessages')) || [];
+            const currentMessageCount = messages.length;
+            
+            if (currentMessageCount > lastMessageCount && lastMessageCount > 0) {
+                showNotification();
+            }
+            
+            lastMessageCount = currentMessageCount;
+        }
+        
+        function showNotification() {
+            const notification = document.getElementById('notification-badge');
+            const sound = document.getElementById('notification-sound');
+            const indicator = document.getElementById('new-message-indicator');
+            
+            // Mostrar notificação piscante
+            notification.classList.add('show');
+            indicator.style.display = 'inline-block';
+            
+            // Tocar som (se permitido)
+            try {
+                sound.play();
+            } catch (e) {
+                // Som bloqueado pelo navegador
+            }
+            
+            // Esconder notificação após 5 segundos
+            clearTimeout(notificationTimeout);
+            notificationTimeout = setTimeout(() => {
+                notification.classList.remove('show');
+                indicator.style.display = 'none';
+            }, 5000);
+        }
+        
+        // Verificar novas mensagens a cada 3 segundos
+        setInterval(checkNewMessages, 3000);
+        
+        // Verificar quando a página ganha foco
+        document.addEventListener('visibilitychange', function() {
+            if (!document.hidden) {
+                // Página voltou a ter foco, esconder notificação
+                const notification = document.getElementById('notification-badge');
+                const indicator = document.getElementById('new-message-indicator');
+                notification.classList.remove('show');
+                indicator.style.display = 'none';
+            }
+        });
+    </script>
 </body>
 </html>

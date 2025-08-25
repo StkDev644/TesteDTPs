@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Configurações - DTPS Educação e Pesquisa</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link rel="stylesheet" href="../dashboard.css">
+    <link rel="stylesheet" href="../styles.css">
+    <style>
+        /* Estilos específicos para a página de configurações */
+        .config-section {
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            padding: 25px;
+            margin-bottom: 30px;
+            border: 1px solid #e0e0e0;
+        }
+        
+        .config-section h3 {
+            margin: 0 0 20px 0;
+            color: #2c3e50;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .config-section h3 i {
+            color: #007bff;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 1rem;
+            box-sizing: border-box;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #007bff;
+            box-shadow: 0 0 0 2px rgba(0, 122, 255, 0.2);
+        }
+        
+        .btn-primario {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: background-color 0.2s;
+        }
+        
+        .btn-primario:hover {
+            background-color: #0056b3;
+        }
+        
+        .btn-secundario {
+            background-color: #6c757d;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: background-color 0.2s;
+        }
+        
+        .btn-secundario:hover {
+            background-color: #545b62;
+        }
+        
+        .btn-perigo {
+            background-color: #dc3545;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: background-color 0.2s;
+        }
+        
+        .btn-perigo:hover {
+            background-color: #c82333;
+        }
+        
+        .conexoes-lista {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .conexao-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            background-color: #f8f9fa;
+        }
+        
+        .conexao-info {
+            flex: 1;
+        }
+        
+        .conexao-info h4 {
+            margin: 0 0 5px 0;
+            color: #2c3e50;
+            font-size: 1rem;
+        }
+        
+        .conexao-info p {
+            margin: 0;
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        .conexao-data {
+            text-align: right;
+            color: #666;
+            font-size: 0.85rem;
+        }
+        
+        .dados-extras {
+            background-color: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 6px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+        
+        .dados-extras h4 {
+            margin: 0 0 10px 0;
+            color: #2c3e50;
+            font-size: 1rem;
+        }
+        
+        .dados-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        
+        .dado-item {
+            background-color: #fff;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 10px;
+        }
+        
+        .dado-item label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 0.9rem;
+        }
+        
+        .dado-item input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 0.9rem;
+        }
+        
+        .config-tabs {
+            display: flex;
+            border-bottom: 1px solid #e0e0e0;
+            margin-bottom: 30px;
+        }
+        
+        .config-tab {
+            padding: 12px 20px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+            color: #666;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s;
+        }
+        
+        .config-tab.active {
+            color: #007bff;
+            border-bottom-color: #007bff;
+        }
+        
+        .config-tab:hover {
+            color: #007bff;
+        }
+        
+        .config-content {
+            display: none;
+        }
+        
+        .config-content.active {
+            display: block;
+        }
+        
+        .status-indicator {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        
+        .status-online {
+            background-color: #28a745;
+        }
+        
+        .status-offline {
+            background-color: #dc3545;
+        }
+        
+        .status-recente {
+            background-color: #ffc107;
+        }
+        
+        /* Responsividade */
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+            
+            .config-tabs {
+                flex-direction: column;
+            }
+            
+            .config-tab {
+                text-align: left;
+                border-bottom: none;
+                border-left: 2px solid transparent;
+            }
+            
+            .config-tab.active {
+                border-left-color: #007bff;
+                border-bottom-color: transparent;
+            }
+            
+            .dados-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .conexao-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+            
+            .conexao-data {
+                text-align: left;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .config-section {
+                padding: 20px;
+            }
+            
+            .conexao-item {
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>DTPS</h2>
+                <p>Painel da Escola</p>
+            </div>
+            <div class="escola-info">
+                <i class="fas fa-school"></i>
+                <span id="escola-nome">Carregando...</span>
+            </div>
+            <nav class="sidebar-nav">
+                <ul>
+                    <li><a href="dashboard.html"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+                    <li><a href="alunos.html"><i class="fas fa-user-graduate"></i> Alunos</a></li>
+                    <li><a href="professores.html"><i class="fas fa-chalkboard-teacher"></i> Professores</a></li>
+                    <li><a href="turmas.html"><i class="fas fa-users"></i> Turmas</a></li>
+                    <li><a href="pesquisas.html"><i class="fas fa-poll"></i> Pesquisas</a></li>
+                    <li><a href="materiais.html"><i class="fas fa-file-alt"></i> Materiais</a></li>
+                    <li class="active"><a href="configuracoes.html"><i class="fas fa-cog"></i> Configurações</a></li>
+                    <li><a href="chat.html"><i class="fas fa-comments"></i> Chat de Suporte</a></li>
+                </ul>
+            </nav>
+            <div class="sidebar-footer">
+                <button id="btn-logout" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Sair</button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="content-header">
+                <h1>Configurações</h1>
+                <div class="user-info">
+                    <span id="status-badge" class="status-badge approved">Aprovado</span>
+                </div>
+            </header>
+
+            <!-- Abas de configuração -->
+            <div class="config-tabs">
+                <button class="config-tab active" data-tab="perfil">Perfil da Escola</button>
+                <button class="config-tab" data-tab="usuarios">Usuários</button>
+                <button class="config-tab" data-tab="conexoes">Últimas Conexões</button>
+                <button class="config-tab" data-tab="seguranca">Segurança</button>
+            </div>
+
+            <!-- Conteúdo das abas -->
+            
+            <!-- Aba: Perfil da Escola -->
+            <div class="config-content active" id="perfil">
+                <div class="config-section">
+                    <h3><i class="fas fa-school"></i> Informações da Escola</h3>
+                    <form id="form-perfil-escola">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="escola-nome-config">Nome da Escola</label>
+                                <input type="text" id="escola-nome-config" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="escola-localizacao-config">Localização</label>
+                                <input type="text" id="escola-localizacao-config" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="escola-email-config">E-mail</label>
+                            <input type="email" id="escola-email-config" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="escola-telefone">Telefone</label>
+                            <input type="tel" id="escola-telefone" placeholder="(00) 00000-0000">
+                        </div>
+                        <div class="form-group">
+                            <label for="escola-descricao">Descrição</label>
+                            <textarea id="escola-descricao" rows="4" placeholder="Breve descrição sobre a escola"></textarea>
+                        </div>
+                        <button type="submit" class="btn-primario">Salvar Alterações</button>
+                    </form>
+                </div>
+
+                <div class="config-section">
+                    <h3><i class="fas fa-key"></i> Alterar Senha</h3>
+                    <form id="form-alterar-senha">
+                        <div class="form-group">
+                            <label for="senha-atual">Senha Atual</label>
+                            <input type="password" id="senha-atual" required>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="nova-senha">Nova Senha</label>
+                                <input type="password" id="nova-senha" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="confirmar-senha">Confirmar Nova Senha</label>
+                                <input type="password" id="confirmar-senha" required>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-primario">Alterar Senha</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Aba: Usuários -->
+            <div class="config-content" id="usuarios">
+                <div class="config-section">
+                    <h3><i class="fas fa-user-graduate"></i> Dados Extras para Alunos</h3>
+                    <div class="dados-extras">
+                        <h4>Campos Adicionais</h4>
+                        <div class="dados-grid">
+                            <div class="dado-item">
+                                <label for="campo-responsavel">Responsável</label>
+                                <input type="text" id="campo-responsavel" placeholder="Nome do responsável">
+                            </div>
+                            <div class="dado-item">
+                                <label for="campo-telefone">Telefone</label>
+                                <input type="tel" id="campo-telefone" placeholder="(00) 00000-0000">
+                            </div>
+                            <div class="dado-item">
+                                <label for="campo-endereco">Endereço</label>
+                                <input type="text" id="campo-endereco" placeholder="Endereço completo">
+                            </div>
+                            <div class="dado-item">
+                                <label for="campo-observacoes">Observações</label>
+                                <input type="text" id="campo-observacoes" placeholder="Observações especiais">
+                            </div>
+                        </div>
+                        <button type="button" class="btn-primario" style="margin-top: 15px;">Salvar Campos</button>
+                    </div>
+                </div>
+
+                <div class="config-section">
+                    <h3><i class="fas fa-chalkboard-teacher"></i> Dados Extras para Professores</h3>
+                    <div class="dados-extras">
+                        <h4>Campos Adicionais</h4>
+                        <div class="dados-grid">
+                            <div class="dado-item">
+                                <label for="campo-formacao">Formação</label>
+                                <input type="text" id="campo-formacao" placeholder="Formação acadêmica">
+                            </div>
+                            <div class="dado-item">
+                                <label for="campo-disciplina">Disciplina Principal</label>
+                                <input type="text" id="campo-disciplina" placeholder="Disciplina que leciona">
+                            </div>
+                            <div class="dado-item">
+                                <label for="campo-experiencia">Anos de Experiência</label>
+                                <input type="number" id="campo-experiencia" placeholder="Anos de experiência">
+                            </div>
+                            <div class="dado-item">
+                                <label for="campo-especializacao">Especialização</label>
+                                <input type="text" id="campo-especializacao" placeholder="Especializações">
+                            </div>
+                        </div>
+                        <button type="button" class="btn-primario" style="margin-top: 15px;">Salvar Campos</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Aba: Últimas Conexões -->
+            <div class="config-content" id="conexoes">
+                <div class="config-section">
+                    <h3><i class="fas fa-history"></i> Histórico de Conexões</h3>
+                    <div class="conexoes-lista" id="lista-conexoes">
+                        <p class="empty-state">Nenhuma conexão registrada ainda.</p>
+                    </div>
+                </div>
+
+                <div class="config-section">
+                    <h3><i class="fas fa-map-marker-alt"></i> Localização das Conexões</h3>
+                    <div id="mapa-conexoes">
+                        <p>Mapa de localizações das últimas conexões será exibido aqui.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Aba: Segurança -->
+            <div class="config-content" id="seguranca">
+                <div class="config-section">
+                    <h3><i class="fas fa-shield-alt"></i> Configurações de Segurança</h3>
+                    <form id="form-seguranca">
+                        <div class="form-group">
+                            <label>
+                                <input type="checkbox" id="login-duplo-fator"> Ativar autenticação de dois fatores
+                            </label>
+                        </div>
+                        <div class="form-group">
+                            <label>
+                                <input type="checkbox" id="notificacoes-login"> Receber notificações de login
+                            </label>
+                        </div>
+                        <div class="form-group">
+                            <label>
+                                <input type="checkbox" id="sessao-automatica"> Manter sessão ativa
+                            </label>
+                        </div>
+                        <button type="submit" class="btn-primario">Salvar Configurações</button>
+                    </form>
+                </div>
+
+                <div class="config-section">
+                    <h3><i class="fas fa-trash"></i> Limpeza de Dados</h3>
+                    <p>Esta ação irá limpar todos os dados da escola. Esta operação não pode ser desfeita.</p>
+                    <button type="button" class="btn-perigo" id="btn-limpar-dados">Limpar Todos os Dados</button>
+                </div>
+
+                <div class="config-section">
+                    <h3><i class="fas fa-user-times"></i> Excluir Conta</h3>
+                    <p><strong>Atenção:</strong> Esta ação irá excluir permanentemente sua conta da escola e todos os dados associados. Esta operação não pode ser desfeita.</p>
+                    <button type="button" class="btn-perigo" id="btn-excluir-conta">Excluir Conta da Escola</button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="../dashboard.js"></script>
+    <script src="configuracoes.js"></script>
+</body>
+</html>

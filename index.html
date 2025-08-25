@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DTPS - Educação e Bem-estar Estudantil</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="logo">
+                <h1>DTPS</h1>
+                <p>Educação e Bem-estar Estudantil</p>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="#sobre">Sobre</a></li>
+                    <li><a href="#beneficios">Benefícios</a></li>
+                    <li><a href="login.html" class="btn-login">Login</a></li>
+                    <li><a href="#cadastro" class="btn-destaque">Cadastre sua escola</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <section class="hero">
+        <div class="container">
+            <div class="hero-content">
+                <h2>Transforme a experiência estudantil na sua escola</h2>
+                <p>Uma plataforma dedicada ao bem-estar e satisfação dos alunos, promovendo um ambiente escolar mais saudável e produtivo.</p>
+                <a href="#cadastro" class="btn-principal">Comece agora</a>
+            </div>
+            <div class="hero-image">
+                <img src="https://images.unsplash.com/photo-1523240795612-9a054b0db644?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80" alt="Estudantes felizes">
+            </div>
+        </div>
+    </section>
+
+    <section id="sobre" class="sobre">
+        <div class="container">
+            <h2>Por que o bem-estar estudantil é importante?</h2>
+            <div class="cards">
+                <div class="card">
+                    <i class="fas fa-brain"></i>
+                    <h3>Melhora o desempenho acadêmico</h3>
+                    <p>Estudantes que se sentem bem mentalmente e emocionalmente têm melhor rendimento nos estudos.</p>
+                </div>
+                <div class="card">
+                    <i class="fas fa-users"></i>
+                    <h3>Fortalece a comunidade escolar</h3>
+                    <p>Promove um ambiente de respeito, colaboração e pertencimento entre todos.</p>
+                </div>
+                <div class="card">
+                    <i class="fas fa-chart-line"></i>
+                    <h3>Reduz a evasão escolar</h3>
+                    <p>Alunos satisfeitos com o ambiente escolar têm menor probabilidade de abandonar os estudos.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="beneficios" class="beneficios">
+        <div class="container">
+            <h2>Benefícios da nossa plataforma</h2>
+            <div class="beneficios-grid">
+                <div class="beneficio-item">
+                    <i class="fas fa-poll"></i>
+                    <h3>Pesquisas personalizadas</h3>
+                    <p>Crie pesquisas de satisfação adaptadas à realidade da sua escola.</p>
+                </div>
+                <div class="beneficio-item">
+                    <i class="fas fa-chart-pie"></i>
+                    <h3>Análise de dados</h3>
+                    <p>Visualize resultados em tempo real e identifique áreas de melhoria.</p>
+                </div>
+                <div class="beneficio-item">
+                    <i class="fas fa-comments"></i>
+                    <h3>Feedback anônimo</h3>
+                    <p>Permita que os alunos expressem suas opiniões com segurança e privacidade.</p>
+                </div>
+                <div class="beneficio-item">
+                    <i class="fas fa-lightbulb"></i>
+                    <h3>Sugestões de ação</h3>
+                    <p>Receba recomendações baseadas nos resultados para melhorar o ambiente escolar.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="cadastro" class="cadastro">
+        <div class="container">
+            <div class="cadastro-content">
+                <h2>Cadastre sua escola</h2>
+                <p>Junte-se a centenas de instituições que já estão transformando a experiência estudantil.</p>
+                <form id="cadastro-form">
+                    <div class="form-group">
+                        <label for="nome-escola">Nome da escola</label>
+                        <input type="text" id="nome-escola" name="nome-escola" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="localizacao">Localização da escola</label>
+                        <input type="text" id="localizacao" name="localizacao" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="email">E-mail da escola</label>
+                        <input type="email" id="email" name="email" required>
+                        <small>A mesma que aparece no Google/redes sociais</small>
+                    </div>
+                    <div class="form-group">
+                        <label for="senha">Senha</label>
+                        <input type="password" id="senha" name="senha" required>
+                        <small>Mínimo 6 dígitos, com letra maiúscula e minúscula</small>
+                    </div>
+                    <div class="form-group checkbox">
+                        <input type="checkbox" id="termos" name="termos" required>
+                        <label for="termos">Ao confirmar você aceita os <a href="#" id="abrir-termos">TERMOS</a></label>
+                    </div>
+                    <button type="submit" class="btn-cadastro" disabled>Cadastrar</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <div id="modal-termos" class="modal">
+        <div class="modal-content">
+            <span class="fechar-modal">&times;</span>
+            <h2>Termos de Uso e Política de Privacidade – DTPS Educação e Pesquisa</h2>
+            <p>Última atualização: [09/08/2025]</p>
+            <p><strong>IMPORTANTE:</strong> Ao acessar ou utilizar a Plataforma, o Usuário concorda expressamente com todos os termos abaixo. Caso não concorde, não utilize a Plataforma.</p>
+            
+            <h3>Definições</h3>
+            <p><strong>Plataforma:</strong> sistema online mantido pela DTPS Educação e Pesquisa, destinado à gestão de informações educacionais.</p>
+            <p><strong>Usuário:</strong> qualquer pessoa física ou jurídica que acesse, se cadastre ou utilize a Plataforma, incluindo administradores escolares, professores, alunos ou responsáveis.</p>
+            <p><strong>Dados:</strong> informações inseridas na Plataforma pelo Usuário ou por terceiros autorizados, incluindo dados pessoais, institucionais e acadêmicos.</p>
+            
+            <h3>Objeto</h3>
+            <p>A Plataforma é uma ferramenta de apoio à gestão escolar e ao acompanhamento de atividades acadêmicas, não substituindo obrigações legais, administrativas ou pedagógicas de escolas, professores ou responsáveis.</p>
+            
+            <h3>Cadastro e Responsabilidade pelas Informações</h3>
+            <p>O Usuário é único responsável por todas as informações que inserir, devendo garantir sua veracidade, atualidade e conformidade legal.</p>
+            <p>A DTPS Educação e Pesquisa não se responsabiliza por erros, omissões, informações desatualizadas ou indevidas fornecidas por Usuários.</p>
+            <p>O uso de informações falsas, incompletas ou fraudulentas poderá resultar em suspensão ou exclusão do acesso.</p>
+            
+            <h3>Uso da Plataforma</h3>
+            <p>É vedado o uso para finalidades ilícitas, abusivas, difamatórias, discriminatórias ou que violem direitos de terceiros.</p>
+            <p>O Usuário reconhece que eventuais falhas, interrupções ou indisponibilidades podem ocorrer e renuncia a qualquer reivindicação de indenização por perdas, lucros cessantes ou danos decorrentes do uso ou impossibilidade de uso da Plataforma.</p>
+            <p>A DTPS Educação e Pesquisa não garante resultados acadêmicos, administrativos ou financeiros.</p>
+            
+            <h3>Propriedade Intelectual</h3>
+            <p>Todo o conteúdo da Plataforma (código, interface, logotipos, textos, imagens e funcionalidades) é de propriedade exclusiva da DTPS Educação e Pesquisa e não pode ser copiado, reproduzido ou distribuído sem autorização prévia e expressa.</p>
+            
+            <h3>Privacidade e Tratamento de Dados</h3>
+            <p>Os dados fornecidos são utilizados exclusivamente para execução das funcionalidades da Plataforma.</p>
+            <p>A Plataforma adota medidas de segurança para proteger os dados, mas não garante proteção absoluta contra ataques, vazamentos ou acessos não autorizados.</p>
+            <p>O Usuário reconhece e aceita que nenhum sistema é 100% seguro e que o uso da Plataforma implica riscos inerentes à tecnologia.</p>
+            
+            <h3>Limitação de Responsabilidade</h3>
+            <p>A DTPS Educação e Pesquisa não será responsável por:</p>
+            <p>a) Qualquer dano direto, indireto, incidental, especial ou consequente, inclusive perda de lucros ou dados, decorrente do uso ou impossibilidade de uso da Plataforma.</p>
+            <p>b) Conteúdo inserido, alterado ou excluído por Usuários ou terceiros.</p>
+            <p>c) Ações ou omissões de escolas, professores, alunos ou responsáveis.</p>
+            <p>d) Qualquer decisão administrativa, pedagógica ou jurídica baseada em dados fornecidos pela Plataforma.</p>
+            
+            <h3>Alterações e Encerramento</h3>
+            <p>Os Termos poderão ser alterados a qualquer momento, mediante publicação na própria Plataforma, entrando em vigor imediatamente.</p>
+            <p>A DTPS Educação e Pesquisa poderá, a seu exclusivo critério, suspender ou encerrar o acesso de qualquer Usuário que viole estes Termos ou a legislação vigente, sem necessidade de aviso prévio.</p>
+            
+            <h3>Foro</h3>
+            <p>Fica eleito o foro da comarca de [BETIM/MG], com renúncia a qualquer outro, por mais privilegiado que seja, para dirimir controvérsias oriundas destes Termos.</p>
+        </div>
+    </div>
+
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-logo">
+                    <h2>DTPS</h2>
+                    <p>Educação e Bem-estar Estudantil</p>
+                </div>
+                <div class="footer-links">
+                    <h3>Links Rápidos</h3>
+                    <ul>
+                        <li><a href="#sobre">Sobre</a></li>
+                        <li><a href="#beneficios">Benefícios</a></li>
+                        <li><a href="#cadastro">Cadastro</a></li>
+                    </ul>
+                </div>
+                <div class="footer-contato">
+                    <h3>Contato</h3>
+                    <p><i class="fas fa-envelope"></i>ddmcaique@gmail.com</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2025 DTPS Educação e Pesquisa. Todos os direitos reservados.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>

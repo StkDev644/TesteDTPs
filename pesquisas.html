@@ -3,10 +3,329 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gerenciamento de Pesquisas - DTPS Educação e Pesquisa</title>
+    <title>Pesquisas - DTPS Educação e Pesquisa</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
     <link rel="stylesheet" href="../dashboard.css">
-    <link rel="stylesheet" href="../styles.css">
+    <style>
+        /* Estilos específicos para a página de pesquisas */
+        .pesquisas-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .pesquisa-card {
+            background-color: white;
+            border-radius: 8px;
+            padding: 15px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .pesquisa-card h3 {
+            margin-top: 0;
+            color: #4a6fa5;
+        }
+        
+        .pesquisa-info {
+            margin-top: 10px;
+        }
+        
+        .pesquisa-info p {
+            margin: 5px 0;
+            display: flex;
+            align-items: center;
+        }
+        
+        .pesquisa-info i {
+            width: 20px;
+            margin-right: 10px;
+            color: #4a6fa5;
+        }
+        
+        .pesquisa-acoes {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 15px;
+        }
+        
+        .pesquisa-acoes button {
+            margin-left: 10px;
+            padding: 5px 10px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+        }
+        
+        .pesquisa-acoes button i {
+            margin-right: 5px;
+        }
+        
+        .btn-ver {
+            background-color: #4a6fa5;
+            color: white;
+        }
+        
+        .btn-editar {
+            background-color: #ffc107;
+            color: #333;
+        }
+        
+        .btn-remover {
+            background-color: #dc3545;
+            color: white;
+        }
+        
+        .btn-ver:hover {
+            background-color: #3a5a80;
+        }
+        
+        .btn-editar:hover {
+            background-color: #e0a800;
+        }
+        
+        .btn-remover:hover {
+            background-color: #c82333;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+        
+        .badge-objetiva {
+            background-color: #28a745;
+            color: white;
+        }
+        
+        .badge-discursiva {
+            background-color: #17a2b8;
+            color: white;
+        }
+        
+        .badge-global {
+            background-color: #dc3545;
+            color: white;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background-color: white;
+            border-radius: 8px;
+            padding: 20px;
+            width: 90%;
+            max-width: 600px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .modal-header h3 {
+            margin: 0;
+            color: #4a6fa5;
+        }
+        
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #666;
+        }
+        
+        .modal-body form {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 20px;
+        }
+        
+        .modal-footer button {
+            margin-left: 10px;
+        }
+        
+        .opcoes-container {
+            margin-top: 10px;
+        }
+        
+        .opcao-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .opcao-item input {
+            flex: 1;
+        }
+        
+        .opcao-item button {
+            margin-left: 10px;
+            background: none;
+            border: none;
+            color: #dc3545;
+            cursor: pointer;
+            font-size: 1.2rem;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .empty-state i {
+            font-size: 48px;
+            color: #ddd;
+            margin-bottom: 15px;
+        }
+        
+        .empty-state h3 {
+            margin: 0 0 10px;
+            color: #4a6fa5;
+        }
+        
+        .empty-state p {
+            margin: 0;
+            color: #666;
+        }
+        
+        .pesquisa-detalhes {
+            background-color: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+        
+        .pesquisa-detalhes h2 {
+            color: #4a6fa5;
+            margin-top: 0;
+        }
+        
+        .pesquisa-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin: 15px 0;
+        }
+        
+        .pesquisa-meta span {
+            display: flex;
+            align-items: center;
+            color: #666;
+        }
+        
+        .pesquisa-meta i {
+            margin-right: 5px;
+            color: #4a6fa5;
+        }
+        
+        .pesquisa-descricao {
+            margin: 20px 0;
+            line-height: 1.6;
+        }
+        
+        .resultados-container {
+            margin-top: 30px;
+        }
+        
+        .resultados-container h3 {
+            color: #4a6fa5;
+            margin-bottom: 15px;
+        }
+        
+        .opcao-resultado {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 10px;
+        }
+        
+        .opcao-resultado-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        
+        .opcao-resultado-texto {
+            font-weight: bold;
+        }
+        
+        .opcao-resultado-valor {
+            font-weight: bold;
+            color: #4a6fa5;
+        }
+        
+        .opcao-resultado-barra {
+            height: 10px;
+            background-color: #e9ecef;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+        
+        .opcao-resultado-progresso {
+            height: 100%;
+            background-color: #4a6fa5;
+            border-radius: 5px;
+        }
+        
+        .respostas-discursivas {
+            margin-top: 20px;
+        }
+        
+        .resposta-discursiva {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 10px;
+        }
+        
+        .resposta-discursiva p {
+            margin: 0;
+            line-height: 1.5;
+        }
+        
+        .resposta-discursiva-meta {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+            font-size: 0.8rem;
+            color: #666;
+        }
+        
+        .turma-select {
+            margin-bottom: 20px;
+        }
+    </style>
 </head>
 <body>
     <div class="dashboard-container">
@@ -14,15 +333,17 @@
         <div class="sidebar">
             <div class="logo">
                 <h2>DTPS</h2>
-                <p>Painel Admin</p>
+                <p>Painel Escola</p>
             </div>
             <nav class="sidebar-nav">
                 <ul>
                     <li><a href="dashboard.html"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
-                    <li><a href="escolas.html"><i class="fas fa-school"></i> Escolas</a></li>
+                    <li><a href="alunos.html"><i class="fas fa-user-graduate"></i> Alunos</a></li>
+                    <li><a href="professores.html"><i class="fas fa-chalkboard-teacher"></i> Professores</a></li>
+                    <li><a href="turmas.html"><i class="fas fa-users"></i> Turmas</a></li>
                     <li class="active"><a href="pesquisas.html"><i class="fas fa-chart-bar"></i> Pesquisas</a></li>
-                    <li><a href="admins.html"><i class="fas fa-users-cog"></i> Administradores</a></li>
-                    <li><a href="relatorios.html"><i class="fas fa-file-alt"></i> Relatórios</a></li>
+                    <li><a href="materiais.html"><i class="fas fa-book"></i> Materiais</a></li>
+                    <li><a href="chat.html"><i class="fas fa-comments"></i> Suporte</a></li>
                 </ul>
             </nav>
             <div class="sidebar-footer">
@@ -33,43 +354,88 @@
         <!-- Main Content -->
         <div class="main-content">
             <header class="dashboard-header">
-                <h1>Gerenciamento de Pesquisas</h1>
+                <h1>Pesquisas</h1>
                 <div class="user-info">
-                    <span id="admin-nome">Administrador</span>
-                    <i class="fas fa-user-shield"></i>
+                    <span id="escola-nome">Nome da Escola</span>
+                    <i class="fas fa-school"></i>
                 </div>
             </header>
 
-            <div class="content-section">
-                <h2>Criar Nova Pesquisa</h2>
-                <form id="form-pesquisa-global" class="form-padrao">
+            <div id="status-container">
+                <!-- Será preenchido dinamicamente com base no status da escola -->
+            </div>
+
+            <div id="aprovado-container" style="display: none;">
+                <!-- Visualização de lista de pesquisas -->
+                <div id="lista-pesquisas">
+                    <div class="actions-bar">
+                        <button id="btn-nova-pesquisa" class="btn-primario"><i class="fas fa-plus"></i> Nova Pesquisa</button>
+                    </div>
+
+                    <div id="pesquisas-container" class="pesquisas-container">
+                        <!-- Será preenchido dinamicamente com as pesquisas -->
+                    </div>
+                </div>
+
+                <!-- Visualização de detalhes da pesquisa -->
+                <div id="detalhes-pesquisa" style="display: none;">
+                    <div class="actions-bar">
+                        <button id="btn-voltar" class="btn-secundario"><i class="fas fa-arrow-left"></i> Voltar para Lista</button>
+                    </div>
+
+                    <div class="pesquisa-detalhes">
+                        <h2 id="pesquisa-titulo">Título da Pesquisa</h2>
+                        <div class="pesquisa-meta">
+                            <span><i class="fas fa-calendar"></i> <span id="pesquisa-data">01/01/2023</span></span>
+                            <span><i class="fas fa-tag"></i> <span id="pesquisa-tipo">Objetiva</span></span>
+                            <span><i class="fas fa-users"></i> <span id="pesquisa-publico">Todos os alunos</span></span>
+                        </div>
+                        <div class="pesquisa-descricao" id="pesquisa-descricao">
+                            Descrição da pesquisa...
+                        </div>
+                        <div class="resultados-container">
+                            <h3>Resultados</h3>
+                            <div id="resultados-content">
+                                <!-- Será preenchido dinamicamente com os resultados -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para adicionar/editar pesquisa -->
+    <div id="modal-pesquisa" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modal-titulo">Nova Pesquisa</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="form-pesquisa">
+                    <input type="hidden" id="pesquisa-id">
                     <div class="form-group">
-                        <label for="pesquisa-titulo">Título da Pesquisa</label>
-                        <input type="text" id="pesquisa-titulo" required>
+                        <label for="pesquisa-titulo-input">Título da Pesquisa</label>
+                        <input type="text" id="pesquisa-titulo-input" required>
                     </div>
                     <div class="form-group">
-                        <label for="pesquisa-descricao">Descrição</label>
-                        <textarea id="pesquisa-descricao" rows="4" required></textarea>
+                        <label for="pesquisa-descricao-input">Descrição</label>
+                        <textarea id="pesquisa-descricao-input" rows="4" required></textarea>
                     </div>
                     <div class="form-group">
-                        <label for="pesquisa-tipo">Tipo de Pesquisa</label>
-                        <select id="pesquisa-tipo" required>
+                        <label for="pesquisa-tipo-input">Tipo de Pesquisa</label>
+                        <select id="pesquisa-tipo-input" required>
                             <option value="objetiva">Objetiva (múltipla escolha)</option>
                             <option value="discursiva">Discursiva (resposta aberta)</option>
                         </select>
                     </div>
                     <div class="form-group">
-                        <label for="pesquisa-destino">Destino da Pesquisa</label>
-                        <select id="pesquisa-destino" required>
-                            <option value="global">Global (todas as escolas)</option>
-                            <option value="especifica">Escolas Específicas</option>
+                        <label for="pesquisa-turma">Público Alvo</label>
+                        <select id="pesquisa-turma">
+                            <option value="">Todos os alunos</option>
+                            <!-- Será preenchido dinamicamente com as turmas -->
                         </select>
-                    </div>
-                    <div id="escolas-container" class="form-group" style="display: none;">
-                        <label>Selecione as Escolas</label>
-                        <div id="lista-escolas" class="checkbox-list">
-                            <!-- As escolas serão carregadas dinamicamente aqui -->
-                        </div>
                     </div>
                     <div id="pesquisa-opcoes" class="form-group opcoes-container">
                         <label>Opções (para pesquisa objetiva)</label>
@@ -81,279 +447,16 @@
                         </div>
                         <button type="button" id="btn-adicionar-opcao" class="btn-secundario">+ Adicionar Opção</button>
                     </div>
-                    <button type="submit" class="btn-primario">Criar Pesquisa</button>
                 </form>
             </div>
-
-            <div class="content-section">
-                <h2>Pesquisas Existentes</h2>
-                <div id="pesquisas-container" class="cards-container">
-                    <!-- As pesquisas serão carregadas dinamicamente aqui -->
-                </div>
+            <div class="modal-footer">
+                <button id="btn-cancelar" class="btn-secundario">Cancelar</button>
+                <button id="btn-salvar" class="btn-primario">Salvar</button>
             </div>
         </div>
     </div>
 
     <script src="../dashboard.js"></script>
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            // Verificar login
-            if (!verificarLogin()) return;
-            
-            // Configurar logout
-            configurarLogout();
-            
-            // Exibir nome do administrador
-            const adminLogado = JSON.parse(localStorage.getItem('adminLogado'));
-            if (adminLogado) {
-                document.getElementById('admin-nome').textContent = adminLogado.usuario;
-            }
-            
-            // Configurar formulário de pesquisa
-            configurarFormularioPesquisa();
-            
-            // Carregar pesquisas existentes
-            carregarPesquisas();
-        });
-        
-        function configurarFormularioPesquisa() {
-            const tipoSelect = document.getElementById('pesquisa-tipo');
-            const opcoesContainer = document.getElementById('pesquisa-opcoes');
-            const destinoSelect = document.getElementById('pesquisa-destino');
-            const escolasContainer = document.getElementById('escolas-container');
-            const btnAdicionarOpcao = document.getElementById('btn-adicionar-opcao');
-            const formPesquisa = document.getElementById('form-pesquisa-global');
-            
-            // Mostrar/ocultar opções com base no tipo de pesquisa
-            if (tipoSelect && opcoesContainer) {
-                tipoSelect.addEventListener('change', function() {
-                    opcoesContainer.style.display = this.value === 'objetiva' ? 'block' : 'none';
-                });
-            }
-            
-            // Mostrar/ocultar seleção de escolas com base no destino
-            if (destinoSelect && escolasContainer) {
-                destinoSelect.addEventListener('change', function() {
-                    escolasContainer.style.display = this.value === 'especifica' ? 'block' : 'none';
-                    
-                    if (this.value === 'especifica') {
-                        carregarEscolasParaSelecao();
-                    }
-                });
-            }
-            
-            // Adicionar nova opção
-            if (btnAdicionarOpcao && opcoesContainer) {
-                btnAdicionarOpcao.addEventListener('click', function() {
-                    const opcoes = opcoesContainer.querySelectorAll('.opcao-item');
-                    const novaOpcao = document.createElement('div');
-                    novaOpcao.className = 'opcao-item';
-                    novaOpcao.innerHTML = `
-                        <input type="text" placeholder="Opção ${opcoes.length + 1}">
-                        <button type="button" class="btn-remover-opcao"><i class="fas fa-times"></i></button>
-                    `;
-                    
-                    // Inserir antes do botão de adicionar
-                    opcoesContainer.insertBefore(novaOpcao, btnAdicionarOpcao);
-                    
-                    // Configurar botão de remover
-                    const btnRemover = novaOpcao.querySelector('.btn-remover-opcao');
-                    btnRemover.addEventListener('click', function() {
-                        opcoesContainer.removeChild(novaOpcao);
-                    });
-                });
-            }
-            
-            // Submeter formulário
-            if (formPesquisa) {
-                formPesquisa.addEventListener('submit', function(e) {
-                    e.preventDefault();
-                    criarPesquisa();
-                });
-            }
-        }
-        
-        function carregarEscolasParaSelecao() {
-            const listaEscolas = document.getElementById('lista-escolas');
-            const escolas = JSON.parse(localStorage.getItem('escolas')) || [];
-            const escolasAprovadas = escolas.filter(e => e.status === 'aprovado');
-            
-            if (escolasAprovadas.length === 0) {
-                listaEscolas.innerHTML = '<p>Nenhuma escola aprovada disponível.</p>';
-                return;
-            }
-            
-            listaEscolas.innerHTML = '';
-            
-            escolasAprovadas.forEach(escola => {
-                const item = document.createElement('div');
-                item.className = 'checkbox-item';
-                item.innerHTML = `
-                    <input type="checkbox" id="escola-${escola.id}" value="${escola.id}">
-                    <label for="escola-${escola.id}">${escola.nomeEscola || escola.nome}</label>
-                `;
-                
-                listaEscolas.appendChild(item);
-            });
-        }
-        
-        function criarPesquisa() {
-            const tituloInput = document.getElementById('pesquisa-titulo');
-            const descricaoInput = document.getElementById('pesquisa-descricao');
-            const tipoSelect = document.getElementById('pesquisa-tipo');
-            const destinoSelect = document.getElementById('pesquisa-destino');
-            const opcoesContainer = document.getElementById('pesquisa-opcoes');
-            
-            if (!tituloInput || !descricaoInput || !tipoSelect || !destinoSelect) return;
-            
-            const titulo = tituloInput.value.trim();
-            const descricao = descricaoInput.value.trim();
-            const tipo = tipoSelect.value;
-            const destino = destinoSelect.value;
-            
-            // Validar campos
-            if (!titulo || !descricao) {
-                mostrarNotificacao('Por favor, preencha todos os campos.', 'warning');
-                return;
-            }
-            
-            // Criar objeto de pesquisa
-            const pesquisa = {
-                id: gerarId(),
-                titulo: titulo,
-                descricao: descricao,
-                tipo: tipo,
-                global: destino === 'global',
-                adminId: JSON.parse(localStorage.getItem('adminLogado')).id,
-                dataCriacao: new Date().toISOString(),
-                opcoes: []
-            };
-            
-            // Se for para escolas específicas, obter as escolas selecionadas
-            if (destino === 'especifica') {
-                const escolasSelecionadas = [];
-                document.querySelectorAll('#lista-escolas input[type="checkbox"]:checked').forEach(checkbox => {
-                    escolasSelecionadas.push(checkbox.value);
-                });
-                
-                if (escolasSelecionadas.length === 0) {
-                    mostrarNotificacao('Selecione pelo menos uma escola.', 'warning');
-                    return;
-                }
-                
-                pesquisa.escolasIds = escolasSelecionadas;
-            }
-            
-            // Se for objetiva, obter opções
-            if (tipo === 'objetiva' && opcoesContainer) {
-                const opcoesInputs = opcoesContainer.querySelectorAll('input');
-                if (opcoesInputs.length < 2) {
-                    mostrarNotificacao('Adicione pelo menos duas opções para a pesquisa objetiva.', 'warning');
-                    return;
-                }
-                
-                // Adicionar cada opção
-                opcoesInputs.forEach((input, index) => {
-                    const opcaoTexto = input.value.trim();
-                    if (opcaoTexto) {
-                        pesquisa.opcoes.push({
-                            id: index + 1,
-                            texto: opcaoTexto,
-                            respostas: 0
-                        });
-                    }
-                });
-                
-                if (pesquisa.opcoes.length < 2) {
-                    mostrarNotificacao('Adicione pelo menos duas opções válidas para a pesquisa objetiva.', 'warning');
-                    return;
-                }
-            }
-            
-            // Obter pesquisas do localStorage
-            const pesquisas = JSON.parse(localStorage.getItem('pesquisas')) || [];
-            
-            // Adicionar nova pesquisa
-            pesquisas.push(pesquisa);
-            
-            // Salvar no localStorage
-            localStorage.setItem('pesquisas', JSON.stringify(pesquisas));
-            
-            // Limpar formulário
-            tituloInput.value = '';
-            descricaoInput.value = '';
-            tipoSelect.value = 'objetiva';
-            destinoSelect.value = 'global';
-            document.getElementById('escolas-container').style.display = 'none';
-            if (opcoesContainer) {
-                opcoesContainer.innerHTML = `
-                    <div class="opcao-item">
-                        <input type="text" placeholder="Opção 1">
-                    </div>
-                    <div class="opcao-item">
-                        <input type="text" placeholder="Opção 2">
-                    </div>
-                    <button type="button" id="btn-adicionar-opcao" class="btn-secundario">+ Adicionar Opção</button>
-                `;
-                configurarFormularioPesquisa(); // Reconfigurar eventos
-            }
-            
-            // Exibir mensagem de sucesso
-            mostrarNotificacao('Pesquisa criada com sucesso!', 'success');
-            
-            // Atualizar lista de pesquisas
-            carregarPesquisas();
-        }
-        
-        function carregarPesquisas() {
-            const pesquisasContainer = document.getElementById('pesquisas-container');
-            const pesquisas = JSON.parse(localStorage.getItem('pesquisas')) || [];
-            
-            if (pesquisas.length === 0) {
-                pesquisasContainer.innerHTML = '<p class="mensagem-vazia">Nenhuma pesquisa criada.</p>';
-                return;
-            }
-            
-            pesquisasContainer.innerHTML = '';
-            
-            pesquisas.forEach(pesquisa => {
-                const card = document.createElement('div');
-                card.className = 'card pesquisa-card';
-                
-                const tipoText = pesquisa.tipo === 'objetiva' ? 'Objetiva' : 'Discursiva';
-                const destinoText = pesquisa.global ? 'Global' : 'Escolas específicas';
-                
-                card.innerHTML = `
-                    <div class="card-header">
-                        <h3>${pesquisa.titulo}</h3>
-                        <span class="badge">${tipoText}</span>
-                    </div>
-                    <div class="card-body">
-                        <p>${pesquisa.descricao}</p>
-                        <p><strong>Destino:</strong> ${destinoText}</p>
-                        <p><strong>Data:</strong> ${new Date(pesquisa.dataCriacao).toLocaleDateString()}</p>
-                    </div>
-                    <div class="card-footer">
-                        <button class="btn-secundario btn-ver-resultados" data-id="${pesquisa.id}"><i class="fas fa-chart-pie"></i> Ver Resultados</button>
-                    </div>
-                `;
-                
-                pesquisasContainer.appendChild(card);
-            });
-            
-            // Configurar botões de ação
-            document.querySelectorAll('.btn-ver-resultados').forEach(btn => {
-                btn.addEventListener('click', function() {
-                    const pesquisaId = this.getAttribute('data-id');
-                    // Implementar visualização de resultados
-                    mostrarNotificacao('Funcionalidade de visualização de resultados em desenvolvimento.', 'info');
-                });
-            });
-        }
-        
-        function gerarId() {
-            return Date.now().toString(36) + Math.random().toString(36).substr(2, 5);
-        }
-    </script>
+    <script src="pesquisas.js"></script>
 </body>
 </html>
