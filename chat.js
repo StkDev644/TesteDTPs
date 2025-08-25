@@ -31,13 +31,16 @@ document.addEventListener('DOMContentLoaded', function() {
     
     // Carregar dados da escola
     const escolas = JSON.parse(localStorage.getItem('escolas')) || [];
-    const escola = escolas.find(e => e.id === escolaId);
+    const escola = escolas.find(e => String(e.id) === String(escolaId));
     
     if (!escola) {
         alert('Escola não encontrada.');
         window.history.back();
         return;
     }
+    
+    // Tornar o ID da escola disponível globalmente para o sistema de notificação
+    window.CHAT_ESCOLA_ID = String(escolaId);
     
     // Exibir nome da escola
     const escolaNomeElement = document.getElementById('escola-nome');
@@ -51,6 +54,18 @@ document.addEventListener('DOMContentLoaded', function() {
         escolaStatusElement.textContent = escola.status === 'aprovado' ? 'Aprovada' : 'Pendente de Aprovação';
         escolaStatusElement.className = escola.status === 'aprovado' ? 'status approved' : 'status pending';
     }
+    const statusBadge = document.getElementById('status-badge');
+    if (statusBadge) {
+        statusBadge.textContent = escola.status === 'aprovado' ? 'Aprovada' : 'Pendente de Aprovação';
+        statusBadge.classList.remove('approved', 'pending');
+        statusBadge.classList.add(escola.status === 'aprovado' ? 'approved' : 'pending');
+    }
+    const statusIndicator = document.getElementById('status-indicator');
+    if (statusIndicator) {
+        statusIndicator.textContent = escola.status === 'aprovado' ? 'Aprovado' : 'Pendente';
+        statusIndicator.classList.remove('approved', 'pending');
+        statusIndicator.classList.add(escola.status === 'aprovado' ? 'approved' : 'pending');
+    }
     
     // Verificar se é admin ou escola
     const isAdmin = !!localStorage.getItem('adminLogado');
@@ -59,7 +74,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // Verificar permissão de acesso
     if (isEscola) {
         const escolaLogada = JSON.parse(localStorage.getItem('escolaLogada'));
-        if (escolaLogada.id !== escolaId) {
+        if (String(escolaLogada.id) !== String(escolaId)) {
             alert('Você não tem permissão para acessar este chat.');
             window.history.back();
             return;
@@ -67,34 +82,53 @@ document.addEventListener('DOMContentLoaded', function() {
     }
     
     // Carregar mensagens do chat
-    carregarMensagens(escolaId);
+    carregarMensagens(String(escolaId));
     
-    // Configurar formulário de envio de mensagem
+    // Configurar formulário de envio de mensagem (compatível com versões antigas)
     const formMensagem = document.getElementById('form-mensagem');
     if (formMensagem) {
         formMensagem.addEventListener('submit', function(e) {
             e.preventDefault();
-            enviarMensagem(escolaId, isAdmin);
+            enviarMensagem(String(escolaId), isAdmin);
         });
     }
     
-    // Configurar botão de aprovação (apenas para admin)
+    // Configurar botão enviar e Enter no campo de mensagem (markup atual)
+    const sendButton = document.getElementById('send-button');
+    if (sendButton) {
+        sendButton.addEventListener('click', function() {
+            enviarMensagem(String(escolaId), isAdmin);
+        });
+    }
+    const mensagemInputEl = document.getElementById('message-input');
+    if (mensagemInputEl) {
+        mensagemInputEl.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                enviarMensagem(String(escolaId), isAdmin);
+            }
+        });
+    }
+    
+    // Configurar botão de aprovação (apenas para admin, se existir no layout)
     const btnAprovar = document.getElementById('btn-aprovar');
-    if (btnAprovar && isAdmin) {
-        if (escola.status === 'aprovado') {
-            btnAprovar.style.display = 'none';
+    if (btnAprovar) {
+        if (isAdmin) {
+            if (escola.status === 'aprovado') {
+                btnAprovar.style.display = 'none';
+            } else {
+                btnAprovar.addEventListener('click', function() {
+                    aprovarEscola(String(escolaId));
+                });
+            }
         } else {
-            btnAprovar.addEventListener('click', function() {
-                aprovarEscola(escolaId);
-            });
+            btnAprovar.style.display = 'none';
         }
-    } else if (btnAprovar) {
-        btnAprovar.style.display = 'none';
     }
     
     // Atualizar chat a cada 5 segundos
     setInterval(function() {
-        carregarMensagens(escolaId);
+        carregarMensagens(String(escolaId));
     }, 5000);
 });
 
@@ -151,7 +185,7 @@ function carregarMensagens(escolaId) {
 
 // Enviar mensagem
 function enviarMensagem(escolaId, isAdmin) {
-    const mensagemInput = document.getElementById('mensagem-texto');
+    const mensagemInput = document.getElementById('message-input') || document.getElementById('mensagem-texto');
     if (!mensagemInput) return;
     
     const mensagemTexto = mensagemInput.value.trim();
@@ -189,7 +223,7 @@ function aprovarEscola(escolaId) {
     const escolas = JSON.parse(localStorage.getItem('escolas')) || [];
     
     // Encontrar a escola pelo ID
-    const escolaIndex = escolas.findIndex(escola => escola.id === escolaId);
+    const escolaIndex = escolas.findIndex(escola => String(escola.id) === String(escolaId));
     
     if (escolaIndex !== -1) {
         // Atualizar status da escola para aprovado
@@ -222,6 +256,18 @@ function aprovarEscola(escolaId) {
         if (escolaStatusElement) {
             escolaStatusElement.textContent = 'Aprovada';
             escolaStatusElement.className = 'status approved';
+        }
+        const statusBadge = document.getElementById('status-badge');
+        if (statusBadge) {
+            statusBadge.textContent = 'Aprovada';
+            statusBadge.classList.remove('pending');
+            statusBadge.classList.add('approved');
+        }
+        const statusIndicator = document.getElementById('status-indicator');
+        if (statusIndicator) {
+            statusIndicator.textContent = 'Aprovado';
+            statusIndicator.classList.remove('pending');
+            statusIndicator.classList.add('approved');
         }
         
         // Esconder botão de aprovação
