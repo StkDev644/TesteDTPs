@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Chat de Suporte - DTPS Educação e Pesquisa</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
-    <link rel="stylesheet" href="../dashboard.css">
+    <link rel="stylesheet" href="dashboard.css">
     <style>
         /* Estilos específicos para o chat */
         .chat-container {
@@ -267,16 +267,22 @@
         <source src="data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBSuBzvLZiTYIG2m98OScTgwOUarm7blmGgU7k9n1unEiBC13yO/eizEIHWq+8+OWT" type="audio/wav">
     </audio>
 
-    <script src="../dashboard.js"></script>
+    <script src="dashboard.js"></script>
     <script src="chat.js"></script>
     <script>
         // Sistema de notificação piscante
         let lastMessageCount = 0;
         let notificationTimeout;
         
+        function getCurrentChatMessageCount() {
+            const chats = JSON.parse(localStorage.getItem('chats')) || {};
+            const escolaId = window.CHAT_ESCOLA_ID;
+            if (!escolaId || !chats[escolaId]) return 0;
+            return chats[escolaId].length;
+        }
+
         function checkNewMessages() {
-            const messages = JSON.parse(localStorage.getItem('chatMessages')) || [];
-            const currentMessageCount = messages.length;
+            const currentMessageCount = getCurrentChatMessageCount();
             
             if (currentMessageCount > lastMessageCount && lastMessageCount > 0) {
                 showNotification();
@@ -309,7 +315,8 @@
             }, 5000);
         }
         
-        // Verificar novas mensagens a cada 3 segundos
+        // Inicializar contagem e verificar novas mensagens a cada 3 segundos
+        lastMessageCount = getCurrentChatMessageCount();
         setInterval(checkNewMessages, 3000);
         
         // Verificar quando a página ganha foco
